@@ -9,6 +9,7 @@
 #include "ValueRef.h"
 #include "gse/context/ChildContext.h"
 #include "gc/Space.h"
+#include "Ptr.h"
 
 namespace gse {
 namespace value {
@@ -22,6 +23,13 @@ Object::Object( GSE_CALLABLE, object_properties_t initial_value, const object_cl
 	, m_si( si )
 	, m_ep( ep ) {
 	ASSERT( ctx, "object ctx is null" );
+
+	for ( auto& it : m_value ) {
+		if ( it.second->type == VT_PTR ) {
+			it.second = ( (value::AnyPtr*)it.second )->Clone();
+		}
+	}
+	
 	ctx->ForkAndExecute(
 		GSE_CALL, false, [ this, &gc_space, &si, &ep, &wrapobj ]( context::ChildContext* const subctx ) {
 			m_ctx = subctx;

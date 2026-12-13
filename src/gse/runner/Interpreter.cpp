@@ -1119,7 +1119,17 @@ gse::Value* const Interpreter::Deref( context::Context* ctx, const si_t& si, Exe
 				break;
 			}
 			case gse::VT_PTR: {
-				v = ( (AnyPtr*)value )->Clone(); // TODO: not needed in some cases
+				auto* const ptr = (AnyPtr*)value;
+				switch ( ptr->ptr_type ) {
+					case VT_OBJECT:
+					case VT_ARRAY: {
+						// we don't deptr those
+						break;
+					}
+					default: {
+						v = ptr->Clone();
+					}
+				}
 				break;
 			}
 			default: {

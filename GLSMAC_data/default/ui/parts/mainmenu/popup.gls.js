@@ -15,9 +15,14 @@ return (m) => {
 
 		manager: #include('manager')('popup', this),
 
-		back: () => {
+		back: (skip) => {
 			remove_active_menublock();
-			this.manager.pop(m, true);
+			if (!#is_defined(skip)) {
+				skip = 0;
+			}
+			for (let i = 0; i <= skip; i++) {
+				this.manager.pop(m, true, i < skip);
+			}
 		},
 
 		select: (index) => {

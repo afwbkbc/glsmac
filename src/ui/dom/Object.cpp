@@ -42,6 +42,7 @@ Object::Object( DOM_ARGS_T )
 	, m_dom_id( ++s_next_dom_id )
 	, m_parent( parent )
 	, m_initial_properties( properties ) {
+
 	Property( GSE_CALL, "id", gse::VT_STRING, nullptr, PF_NONE,
 		[ this ]( GSE_CALLABLE, gse::Value* const value ) {
 			m_id = ((gse::value::String*)value)->value;
@@ -162,6 +163,7 @@ gse::Value* const Object::Wrap( GSE_CALLABLE ) {
 			},
 		};
 		for ( const auto& p : m_properties ) {
+			ASSERT( p.second->type != gse::VT_PTR, "property is PTR" );
 			properties.insert(
 				{
 					p.first,

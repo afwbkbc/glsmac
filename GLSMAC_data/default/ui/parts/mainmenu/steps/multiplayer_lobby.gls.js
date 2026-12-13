@@ -40,7 +40,7 @@ return (i) => {
 					i.connection.close();
 					i.connection = #undefined;
 					i.popup.error(e.message, () => {
-						i.popup.back();
+						i.popup.back(1); // TODO: why it skips one more?
 					});
 				}
 			};
@@ -59,11 +59,17 @@ return (i) => {
 			body.listen(i.connection, 'disconnect', (e) => {
 				if (#is_defined(i.connection)) {
 					i.connection = #undefined;
-					i.popup.back();
+					const is_quickstart = #is_defined(i.glsmac.config.host) || #is_defined(i.glsmac.config.join);
 					if (e.reason == '') {
 						e.reason = 'Connection lost';
 					}
-					i.popup.error(e.reason);
+					i.popup.error(e.reason, () => {
+						if (is_quickstart) {
+							i.glsmac.exit();
+						} else {
+							i.popup.back(1); // TODO: why it skips one more?
+						}
+					});
 				}
 			});
 			let state_listen_id = 0;

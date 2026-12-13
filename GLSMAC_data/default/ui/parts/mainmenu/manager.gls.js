@@ -18,16 +18,18 @@ const manager = {
 		this.data_stack[#sizeof(this.data_stack) - 1].index = index;
 	},
 
-	pop: (m, reset) => {
+	pop: (m, reset, skip) => {
 		const last_entry = this.data_stack :~;
 		if (#is_defined(last_entry) && #is_defined(last_entry.data.destructor)) {
 			last_entry.data.destructor();
 		}
-		if ( !#is_empty(this.data_stack)) {
+		if ( !#is_empty(this.data_stack)){
 			const entry = this.data_stack :~;
-			this.modules[entry.type].show(entry.data);
-			if ( #is_defined( entry.index ) ) {
-				this.modules[entry.type].select(entry.index);
+			if ( !skip ) {
+				this.modules[entry.type].show(entry.data);
+				if (#is_defined(entry.index)) {
+					this.modules[entry.type].select(entry.index);
+				}
 			}
 		}
 		else {

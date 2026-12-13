@@ -43,6 +43,7 @@ void Server::ProcessEvent( const network::Event& event ) {
 			auto& slot = m_state->m_slots->GetSlot( m_slot );
 			slot.SetPlayer( m_player, 0, event.data.remote_address ); // host always has cid 0
 			slot.SetLinkedGSID( m_state->m_settings.local.account.GetGSID() );
+			m_player->Connect(); // host is always connected
 			if ( m_on_listen ) {
 				m_on_listen();
 			}
