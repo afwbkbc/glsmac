@@ -373,9 +373,11 @@ void Connection::WTrigger( const std::string& event, const gse::f_args_t& fargs,
 void Connection::OnOpen() {
 	if ( m_f_on_open ) {
 		m_state->WithGSE( this, [ this ]( GSE_CALLABLE ) {
-			m_f_on_open->Run( GSE_CALL, {} );
-			Unpersist( m_f_on_open );
-			m_f_on_open = nullptr;
+			if ( m_f_on_open ) {
+				m_f_on_open->Run( GSE_CALL, {} );
+				Unpersist( m_f_on_open );
+				m_f_on_open = nullptr;
+			}
 		});
 	}
 }

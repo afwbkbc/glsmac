@@ -14,6 +14,8 @@ return (i) => {
 
 	let countdown_timer = null;
 
+	const is_quickstart = #is_defined(i.glsmac.config.host) || #is_defined(i.glsmac.config.join);
+
 	i.popup.show({
 		title: 'Multiplayer Setup',
 		width: 800,
@@ -39,10 +41,11 @@ return (i) => {
 				if (#is_defined(i.connection)) {
 					i.connection.close();
 					i.connection = #undefined;
-					i.popup.error(e.message, () => {
-						i.popup.back(1); // TODO: why it skips one more?
-					});
 				}
+				if (!is_quickstart) {
+					i.popup.back();
+				}
+				i.popup.error(e.message);
 			};
 
 			const f_start_game = () => {
@@ -59,17 +62,13 @@ return (i) => {
 			body.listen(i.connection, 'disconnect', (e) => {
 				if (#is_defined(i.connection)) {
 					i.connection = #undefined;
-					const is_quickstart = #is_defined(i.glsmac.config.host) || #is_defined(i.glsmac.config.join);
+					if (!is_quickstart) {
+						i.popup.back();
+					}
 					if (e.reason == '') {
 						e.reason = 'Connection lost';
 					}
-					i.popup.error(e.reason, () => {
-						if (is_quickstart) {
-							i.glsmac.exit();
-						} else {
-							i.popup.back(1); // TODO: why it skips one more?
-						}
-					});
+					i.popup.error(e.reason);
 				}
 			});
 			let state_listen_id = 0;
@@ -91,9 +90,7 @@ return (i) => {
 						break;
 					}
 					default: {
-						f_error({
-							message: 'Unexpected game state: ' + e.state,
-						});
+						// connection lost or error
 					}
 				}
 			});
@@ -174,6 +171,9 @@ return (i) => {
 				if (#is_defined(i.connection)) {
 					i.connection.close();
 					i.connection = #undefined;
+				}
+				if (is_quickstart) {
+					i.glsmac.exit();
 				}
 			}
 		},

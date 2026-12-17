@@ -2,6 +2,7 @@
 
 #include <vector>
 #include <unordered_set>
+#include <atomic>
 #include "common/Mutex.h"
 
 #include "gse/GCWrappable.h"
@@ -120,7 +121,7 @@ protected:
 		std::string serialized_data;
 	};
 	typedef std::vector< game_event_t > game_events_t;
-	game_state_t m_game_state = GS_NONE;
+	std::atomic< game_state_t > m_game_state = GS_NONE;
 
 	const std::string& GetGameStateStr( const game_state_t game_state ) const;
 
